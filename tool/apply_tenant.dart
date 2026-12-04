@@ -19,8 +19,10 @@ void main(List<String> args) {
     stderr.writeln('APP_NAME must be one line of text');
     exit(65);
   }
-  File('ios/Flutter/Tenant.xcconfig').writeAsStringSync('// Written by tool/apply_tenant.dart; do not edit.\n'
-      'PRODUCT_BUNDLE_IDENTIFIER = ${id.replaceAll('_', '-')}\n'
-      'APP_DISPLAY_NAME = ${name.trim()}\n');
+  File('ios/Flutter/Tenant.xcconfig').writeAsStringSync(
+    '// Written by tool/apply_tenant.dart; do not edit.\n'
+    'APP_BUNDLE_ID = ${id.replaceAll('_', '-')}\n'
+    'APP_DISPLAY_NAME = ${name.trim()}\n',
+  );
   stdout.writeln('iOS: $id "${name.trim()}"');
 }

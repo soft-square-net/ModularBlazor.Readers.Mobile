@@ -1,0 +1,5 @@
+#include "Generated.xcconfig"
+// The tenant (tool/apply_tenant.dart writes Tenant.xcconfig); these are the defaults.
+APP_BUNDLE_ID = net.softsquare.readers.demo
+APP_DISPLAY_NAME = Readers
+#include? "Tenant.xcconfig"

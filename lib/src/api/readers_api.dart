@@ -54,18 +54,18 @@ class Fetched<T> {
 /// (so CDN and output caches key on it), revalidates with the stored ETag, and falls back to the stored answer when
 /// the network fails.
 class ReadersApi {
-  ReadersApi({required Dio dio, required this.siteHost, required this.store}) : _dio = dio {
-    _dio.options
+  ReadersApi({required this.dio, required this.siteHost, required this.store}) {
+    dio.options
       ..headers['X-Readers-Site'] = siteHost
       ..headers['Accept'] = 'application/json'
       ..connectTimeout = const Duration(seconds: 10)
       ..receiveTimeout = const Duration(seconds: 20)
       // 3xx and 4xx are answers here, not errors.
-      ..validateStatus = (status) => status != null && status < 500
+      ..validateStatus = ((status) => status != null && status < 500)
       ..followRedirects = false;
   }
 
-  final Dio _dio;
+  final Dio dio;
   final String siteHost;
   final ResponseStore store;
 
@@ -82,7 +82,7 @@ class ReadersApi {
   /// A list: `home`, `sections/{id}`, `categories/{id}`, `topics/{id}` or `authors/{id}`.
   Future<Fetched<PostPage>> list(String source, String culture, {String? cursor, int take = 20}) async {
     final path = source == 'home' ? '/v1/home' : '/v1/$source/posts';
-    final got = await _getJson(path, {'culture': culture, 'take': '$take', if (cursor != null) 'cursor': cursor});
+    final got = await _getJson(path, {'culture': culture, 'take': '$take', 'cursor': ?cursor});
     return Fetched(PostPage.fromJson(got.value), offline: got.offline);
   }
 
@@ -112,7 +112,10 @@ class ReadersApi {
 
   Future<List<PostCard>> related(String publicId, String culture, {int take = 6}) async {
     try {
-      final got = await _getJson('/v1/posts/${Uri.encodeComponent(publicId)}/related', {'culture': culture, 'take': '$take'});
+      final got = await _getJson('/v1/posts/${Uri.encodeComponent(publicId)}/related', {
+        'culture': culture,
+        'take': '$take',
+      });
       return PostPage.fromJson(got.value).items;
     } on ReadersNotFound {
       return const [];
@@ -123,8 +126,11 @@ class ReadersApi {
   Future<Resolution> resolve(String path, String culture) async {
     final Response<String> response;
     try {
-      response = await _dio.get<String>('/v1/resolve',
-          queryParameters: {'path': path, 'culture': culture}, options: Options(responseType: ResponseType.plain));
+      response = await dio.get<String>(
+        '/v1/resolve',
+        queryParameters: {'path': path, 'culture': culture},
+        options: Options(responseType: ResponseType.plain),
+      );
     } on DioException catch (e) {
       throw ReadersUnavailable(e.message ?? 'network');
     }
@@ -154,12 +160,14 @@ class ReadersApi {
     final stored = await store.read(key);
     final Response<String> response;
     try {
-      response = await _dio.get<String>(path,
-          queryParameters: query,
-          options: Options(
-            responseType: ResponseType.plain,
-            headers: {if (stored?.etag != null) 'If-None-Match': stored!.etag},
-          ));
+      response = await dio.get<String>(
+        path,
+        queryParameters: query,
+        options: Options(
+          responseType: ResponseType.plain,
+          headers: {if (stored?.etag != null) 'If-None-Match': stored!.etag},
+        ),
+      );
     } on DioException catch (e) {
       if (stored != null) return Fetched(stored.body, offline: true);
       throw ReadersUnavailable(e.message ?? 'network');

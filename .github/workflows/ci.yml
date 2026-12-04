@@ -18,7 +18,8 @@ jobs:
           flutter-version-file: pubspec.yaml
           cache: true
       - run: flutter pub get
-      - run: dart format --output=none --set-exit-if-changed --line-length 120 lib test tool
+      # Generated code (drift, l10n) is left out of the format check.
+      - run: dart format --output=none --set-exit-if-changed $(git ls-files '*.dart' | grep -v -e '\.g\.dart$' -e '^lib/l10n/')
       - run: flutter analyze
       - run: flutter test
 

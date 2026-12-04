@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../routing/router.dart';
@@ -20,7 +20,11 @@ class HomeScreen extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(
         title: logo != null
-            ? CachedNetworkImage(imageUrl: logo, height: 32, errorWidget: (_, __, ___) => Text(site?.name ?? config.appName))
+            ? CachedNetworkImage(
+                imageUrl: logo,
+                height: 32,
+                errorWidget: (_, _, _) => Text(site?.name ?? config.appName),
+              )
             : Text(site?.name.isNotEmpty == true ? site!.name : config.appName),
         actions: [if (site != null && site.cultures.length > 1) culturePicker(ref, site.cultures)],
       ),

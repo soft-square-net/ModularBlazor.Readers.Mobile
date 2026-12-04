@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'widgets/common.dart';
 
@@ -9,13 +9,13 @@ class SearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(
-          title: TextField(
-            controller: TextEditingController(text: initial),
-            enabled: false,
-            decoration: InputDecoration(hintText: context.l10n.searchHint, border: InputBorder.none),
-          ),
-        ),
-        body: Empty(context.l10n.searchSoon),
-      );
+    appBar: AppBar(
+      title: TextField(
+        controller: TextEditingController(text: initial),
+        enabled: false,
+        decoration: InputDecoration(hintText: context.l10n.searchHint, border: InputBorder.none),
+      ),
+    ),
+    body: Empty(context.l10n.searchSoon),
+  );
 }

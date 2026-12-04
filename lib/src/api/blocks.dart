@@ -13,11 +13,17 @@ class Span {
 
   static List<Span> listFromJson(Object? json) => json is List
       ? json
-          .whereType<Map>()
-          .where((s) => s['text'] is String)
-          .map((s) => Span(s['text'] as String,
-              bold: s['bold'] == true, italic: s['italic'] == true, href: s['href'] is String ? s['href'] as String : null))
-          .toList()
+            .whereType<Map<dynamic, dynamic>>()
+            .where((s) => s['text'] is String)
+            .map(
+              (s) => Span(
+                s['text'] as String,
+                bold: s['bold'] == true,
+                italic: s['italic'] == true,
+                href: s['href'] is String ? s['href'] as String : null,
+              ),
+            )
+            .toList()
       : const [];
 }
 
@@ -74,7 +80,11 @@ sealed class Block {
     if (version is! num || version.toInt() != 1) return const [];
     final items = json['blocks'];
     if (items is! List) return const [];
-    return items.whereType<Map>().map((b) => Block.fromJson(b.cast<String, dynamic>())).whereType<Block>().toList();
+    return items
+        .whereType<Map<dynamic, dynamic>>()
+        .map((b) => Block.fromJson(b.cast<String, dynamic>()))
+        .whereType<Block>()
+        .toList();
   }
 }
 

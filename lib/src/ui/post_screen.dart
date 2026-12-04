@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_widget_from_html_core/flutter_widget_from_html_core.dart';
 import 'package:intl/intl.dart';
@@ -26,37 +26,40 @@ class PostScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final config = ref.watch(configProvider);
-    final key = (publicId, culture ?? ref.watch(cultureProvider));
+    final String culture = this.culture ?? ref.watch(cultureProvider);
+    final key = (publicId, culture);
     final view = ref.watch(postProvider(key));
     final saved = ref.watch(isSavedProvider(key)).valueOrNull ?? false;
 
     return Scaffold(
-      appBar: AppBar(actions: [
-        if (view.valueOrNull != null) ...[
-          IconButton(
-            tooltip: saved ? context.l10n.unsave : context.l10n.save,
-            icon: Icon(saved ? Icons.bookmark : Icons.bookmark_outline),
-            onPressed: () {
-              final db = ref.read(dbProvider);
-              final post = view.value!.post;
-              if (saved) {
-                db.unsave(key.$1, key.$2);
-              } else {
-                db.save(key.$1, key.$2, jsonEncode(_card(post)));
-              }
-            },
-          ),
-          IconButton(
-            tooltip: context.l10n.share,
-            icon: const Icon(Icons.share),
-            onPressed: () {
-              final post = view.value!.post;
-              final link = post.canonical ?? 'https://${config.siteHost}${post.permalink}';
-              SharePlus.instance.share(ShareParams(text: '${post.title}\n$link'));
-            },
-          ),
+      appBar: AppBar(
+        actions: [
+          if (view.valueOrNull != null) ...[
+            IconButton(
+              tooltip: saved ? context.l10n.unsave : context.l10n.save,
+              icon: Icon(saved ? Icons.bookmark : Icons.bookmark_outline),
+              onPressed: () {
+                final db = ref.read(dbProvider);
+                final post = view.value!.post;
+                if (saved) {
+                  db.unsave(key.$1, key.$2);
+                } else {
+                  db.save(key.$1, key.$2, jsonEncode(_card(post)));
+                }
+              },
+            ),
+            IconButton(
+              tooltip: context.l10n.share,
+              icon: const Icon(Icons.share),
+              onPressed: () {
+                final post = view.value!.post;
+                final link = post.canonical ?? 'https://${config.siteHost}${post.permalink}';
+                SharePlus.instance.share(ShareParams(text: '${post.title}\n$link'));
+              },
+            ),
+          ],
         ],
-      ]),
+      ),
       body: view.when(
         loading: () => const Loading(),
         error: (e, _) => Failed(onRetry: () => ref.invalidate(postProvider(key))),
@@ -67,25 +70,27 @@ class PostScreen extends ConsumerWidget {
 
   /// What the saved list needs, in the API's card shape.
   static Map<String, dynamic> _card(ReaderPost post) => {
-        'publicId': post.publicId,
-        'title': post.title,
-        'summary': post.summary,
-        'permalink': post.permalink,
-        'publishedAt': post.publishedAt.toIso8601String(),
-        'kind': post.kind,
-        'readingMinutes': post.readingMinutes,
-        'archived': post.archived,
-        if (post.section != null) 'section': {'id': post.section!.id, 'name': post.section!.name},
-        if (post.lead != null)
-          'leadMedia': {
-            'id': post.lead!.id,
-            'url': post.lead!.url,
-            'alt': post.lead!.alt,
-            'width': post.lead!.width,
-            'height': post.lead!.height,
-            'sizes': [for (final s in post.lead!.sizes) {'width': s.width, 'height': s.height, 'url': s.url}],
-          },
-      };
+    'publicId': post.publicId,
+    'title': post.title,
+    'summary': post.summary,
+    'permalink': post.permalink,
+    'publishedAt': post.publishedAt.toIso8601String(),
+    'kind': post.kind,
+    'readingMinutes': post.readingMinutes,
+    'archived': post.archived,
+    if (post.section != null) 'section': {'id': post.section!.id, 'name': post.section!.name},
+    if (post.lead != null)
+      'leadMedia': {
+        'id': post.lead!.id,
+        'url': post.lead!.url,
+        'alt': post.lead!.alt,
+        'width': post.lead!.width,
+        'height': post.lead!.height,
+        'sizes': [
+          for (final s in post.lead!.sizes) {'width': s.width, 'height': s.height, 'url': s.url},
+        ],
+      },
+  };
 }
 
 class _PostBody extends StatelessWidget {
@@ -113,55 +118,69 @@ class _PostBody extends StatelessWidget {
               child: CachedNetworkImage(
                 imageUrl: lead.urlFor(box.maxWidth * MediaQuery.devicePixelRatioOf(context)),
                 fit: BoxFit.cover,
-                errorWidget: (_, __, ___) => const SizedBox(),
+                errorWidget: (_, _, _) => const SizedBox(),
               ),
             ),
           ),
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (post.archived)
-              Chip(label: Text(context.l10n.archived), visualDensity: VisualDensity.compact),
-            if (post.section != null)
-              InkWell(
-                onTap: () => context.openList('sections', post.section!.id, post.section!.name),
-                child: Text(post.section!.name, style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary)),
-              ),
-            const SizedBox(height: 6),
-            Text(post.title, style: theme.textTheme.headlineSmall),
-            if (post.summary != null) ...[
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (post.archived) Chip(label: Text(context.l10n.archived), visualDensity: VisualDensity.compact),
+              if (post.section != null)
+                InkWell(
+                  onTap: () => context.openList('sections', post.section!.id, post.section!.name),
+                  child: Text(
+                    post.section!.name,
+                    style: theme.textTheme.labelLarge?.copyWith(color: theme.colorScheme.primary),
+                  ),
+                ),
+              const SizedBox(height: 6),
+              Text(post.title, style: theme.textTheme.headlineSmall),
+              if (post.summary != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  post.summary!,
+                  style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
               const SizedBox(height: 8),
-              Text(post.summary!, style: theme.textTheme.titleMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant)),
+              if (post.authors.isNotEmpty)
+                Text(
+                  context.l10n.by(post.authors.map((a) => a.name).join(post.culture == 'ar' ? '، ' : ', ')),
+                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+                ),
+              Text(meta, style: theme.textTheme.bodySmall),
             ],
-            const SizedBox(height: 8),
-            if (post.authors.isNotEmpty)
-              Text(
-                context.l10n.by(post.authors.map((a) => a.name).join(post.culture == 'ar' ? '، ' : ', ')),
-                style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-              ),
-            Text(meta, style: theme.textTheme.bodySmall),
-          ]),
+          ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: view.blocks.isNotEmpty
               ? BlockView(blocks: view.blocks, post: post)
               : view.html != null
-                  ? HtmlWidget(view.html!,
-                      textStyle: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
-                      onTapUrl: (url) {
-                        openLink(context, url);
-                        return true;
-                      })
-                  : const SizedBox.shrink(),
+              ? HtmlWidget(
+                  view.html!,
+                  textStyle: theme.textTheme.bodyLarge?.copyWith(height: 1.7),
+                  onTapUrl: (url) {
+                    openLink(context, url);
+                    return true;
+                  },
+                )
+              : const SizedBox.shrink(),
         ),
         if (post.keywords.isNotEmpty)
           Padding(
             padding: const EdgeInsets.all(16),
-            child: Wrap(spacing: 8, runSpacing: 4, children: [
-              for (final k in post.keywords.where((k) => k.name.isNotEmpty))
-                ActionChip(label: Text(k.name), onPressed: () => context.openList('topics', k.id, k.name)),
-            ]),
+            child: Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
+                for (final k in post.keywords.where((k) => k.name.isNotEmpty))
+                  ActionChip(label: Text(k.name), onPressed: () => context.openList('topics', k.id, k.name)),
+              ],
+            ),
           ),
         if (view.related.isNotEmpty) ...[
           const Divider(),

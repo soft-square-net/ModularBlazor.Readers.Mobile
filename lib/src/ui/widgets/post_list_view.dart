@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../state/providers.dart';
@@ -28,7 +28,8 @@ class PostListView extends ConsumerWidget {
       onRefresh: controller.refresh,
       child: ListView.separated(
         itemCount: extra + state.items.length + (state.done ? 0 : 1),
-        separatorBuilder: (_, i) => i < extra ? const SizedBox.shrink() : const Divider(height: 1, indent: 16, endIndent: 16),
+        separatorBuilder: (_, i) =>
+            i < extra ? const SizedBox.shrink() : const Divider(height: 1, indent: 16, endIndent: 16),
         itemBuilder: (context, index) {
           if (state.offline && index == 0) return const OfflineBanner();
           if (header != null && index == (state.offline ? 1 : 0)) return header!;

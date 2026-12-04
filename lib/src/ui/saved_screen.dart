@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../state/providers.dart';
@@ -16,12 +16,12 @@ class SavedScreen extends ConsumerWidget {
       appBar: AppBar(title: Text(context.l10n.saved)),
       body: saved.when(
         loading: () => const Loading(),
-        error: (_, __) => Failed(onRetry: () => ref.invalidate(savedProvider)),
+        error: (_, _) => Failed(onRetry: () => ref.invalidate(savedProvider)),
         data: (items) => items.isEmpty
             ? Empty(context.l10n.noSaved)
             : ListView.separated(
                 itemCount: items.length,
-                separatorBuilder: (_, __) => const Divider(height: 1, indent: 16, endIndent: 16),
+                separatorBuilder: (_, _) => const Divider(height: 1, indent: 16, endIndent: 16),
                 itemBuilder: (_, i) => PostTile(items[i]),
               ),
       ),

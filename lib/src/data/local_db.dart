@@ -36,22 +36,23 @@ class LocalDb extends _$LocalDb {
 
   /// Keeps the newest [keep] answers; older ones go (saved posts stay).
   Future<void> trimCache({int keep = 2000}) => customStatement(
-        'DELETE FROM http_cache WHERE key NOT IN (SELECT key FROM http_cache ORDER BY stored_at DESC LIMIT ?)',
-        [keep],
-      );
+    'DELETE FROM http_cache WHERE key NOT IN (SELECT key FROM http_cache ORDER BY stored_at DESC LIMIT ?)',
+    [keep],
+  );
 
-  Stream<List<SavedPost>> watchSaved(String culture) => (select(savedPosts)
-        ..where((s) => s.culture.equals(culture))
-        ..orderBy([(s) => OrderingTerm.desc(s.savedAt)]))
-      .watch();
+  Stream<List<SavedPost>> watchSaved(String culture) =>
+      (select(savedPosts)
+            ..where((s) => s.culture.equals(culture))
+            ..orderBy([(s) => OrderingTerm.desc(s.savedAt)]))
+          .watch();
 
-  Stream<bool> watchIsSaved(String publicId, String culture) => (select(savedPosts)
-        ..where((s) => s.publicId.equals(publicId) & s.culture.equals(culture)))
-      .watch()
-      .map((rows) => rows.isNotEmpty);
+  Stream<bool> watchIsSaved(String publicId, String culture) => (select(
+    savedPosts,
+  )..where((s) => s.publicId.equals(publicId) & s.culture.equals(culture))).watch().map((rows) => rows.isNotEmpty);
 
   Future<void> save(String publicId, String culture, String cardJson) => into(savedPosts).insertOnConflictUpdate(
-      SavedPostsCompanion.insert(publicId: publicId, culture: culture, card: cardJson, savedAt: DateTime.now().toUtc()));
+    SavedPostsCompanion.insert(publicId: publicId, culture: culture, card: cardJson, savedAt: DateTime.now().toUtc()),
+  );
 
   Future<void> unsave(String publicId, String culture) =>
       (delete(savedPosts)..where((s) => s.publicId.equals(publicId) & s.culture.equals(culture))).go();
@@ -69,6 +70,14 @@ class DbResponseStore implements ResponseStore {
   }
 
   @override
-  Future<void> write(String key, StoredResponse response) => db.into(db.httpCache).insertOnConflictUpdate(
-      HttpCacheCompanion.insert(key: key, etag: Value(response.etag), body: response.body, storedAt: response.storedAt));
+  Future<void> write(String key, StoredResponse response) => db
+      .into(db.httpCache)
+      .insertOnConflictUpdate(
+        HttpCacheCompanion.insert(
+          key: key,
+          etag: Value(response.etag),
+          body: response.body,
+          storedAt: response.storedAt,
+        ),
+      );
 }

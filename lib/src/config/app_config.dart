@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// What one white-label build is: its API, the site it shows and its fallback look. Set at build time with
 /// `--dart-define-from-file=tenants/<tenant>.json`; the site's own branding (`/v1/site`) overrides the look at run time.
@@ -24,13 +24,13 @@ class AppConfig {
   final Color seedColor;
 
   factory AppConfig.fromEnvironment() => AppConfig(
-        appName: const String.fromEnvironment('APP_NAME', defaultValue: 'Readers'),
-        apiBaseUrl: Uri.parse(const String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:5610')),
-        siteHost: const String.fromEnvironment('SITE_HOST', defaultValue: 'demo.localhost'),
-        defaultLocale: Locale(const String.fromEnvironment('DEFAULT_LOCALE', defaultValue: 'ar')),
-        seedColor: parseColor(const String.fromEnvironment('SEED_COLOR', defaultValue: '#0A5C36')) ??
-            const Color(0xFF0A5C36),
-      );
+    appName: const String.fromEnvironment('APP_NAME', defaultValue: 'Readers'),
+    apiBaseUrl: Uri.parse(const String.fromEnvironment('API_BASE_URL', defaultValue: 'http://10.0.2.2:5610')),
+    siteHost: const String.fromEnvironment('SITE_HOST', defaultValue: 'demo.localhost'),
+    defaultLocale: Locale(const String.fromEnvironment('DEFAULT_LOCALE', defaultValue: 'ar')),
+    seedColor:
+        parseColor(const String.fromEnvironment('SEED_COLOR', defaultValue: '#0A5C36')) ?? const Color(0xFF0A5C36),
+  );
 }
 
 /// `#RRGGBB` to a color; null for anything else.

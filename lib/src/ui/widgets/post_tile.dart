@@ -1,5 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 import '../../api/models.dart';
@@ -26,60 +26,77 @@ class PostTile extends StatelessWidget {
       if (card.readingMinutes != null) context.l10n.readingMinutes(card.readingMinutes!),
     ].join(' · ');
 
-    final text = Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      if (card.archived)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: Text(context.l10n.archived, style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.tertiary)),
-        ),
-      Text(card.title,
+    final text = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (card.archived)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 4),
+            child: Text(
+              context.l10n.archived,
+              style: theme.textTheme.labelSmall?.copyWith(color: theme.colorScheme.tertiary),
+            ),
+          ),
+        Text(
+          card.title,
           style: large ? theme.textTheme.titleLarge : theme.textTheme.titleMedium,
           maxLines: 3,
-          overflow: TextOverflow.ellipsis),
-      if (large && card.summary != null) ...[
+          overflow: TextOverflow.ellipsis,
+        ),
+        if (large && card.summary != null) ...[
+          const SizedBox(height: 6),
+          Text(card.summary!, style: theme.textTheme.bodyMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
+        ],
         const SizedBox(height: 6),
-        Text(card.summary!, style: theme.textTheme.bodyMedium, maxLines: 3, overflow: TextOverflow.ellipsis),
+        Text(meta, style: theme.textTheme.bodySmall),
       ],
-      const SizedBox(height: 6),
-      Text(meta, style: theme.textTheme.bodySmall),
-    ]);
+    );
 
     return InkWell(
       onTap: () => context.openPost(card),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         child: large
-            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                if (media != null)
-                  LayoutBuilder(
-                    builder: (_, box) => ClipRRect(
-                      borderRadius: BorderRadius.circular(8),
-                      child: AspectRatio(
-                        aspectRatio: media.aspectRatio ?? 16 / 9,
-                        child: CachedNetworkImage(
-                            imageUrl: media.urlFor(box.maxWidth * ratio), fit: BoxFit.cover, errorWidget: (_, __, ___) => const SizedBox()),
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (media != null)
+                    LayoutBuilder(
+                      builder: (_, box) => ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: AspectRatio(
+                          aspectRatio: media.aspectRatio ?? 16 / 9,
+                          child: CachedNetworkImage(
+                            imageUrl: media.urlFor(box.maxWidth * ratio),
+                            fit: BoxFit.cover,
+                            errorWidget: (_, _, _) => const SizedBox(),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                const SizedBox(height: 10),
-                text,
-              ])
-            : Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Expanded(child: text),
-                if (media != null) ...[
-                  const SizedBox(width: 12),
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(6),
-                    child: CachedNetworkImage(
-                      imageUrl: media.urlFor(110 * ratio),
-                      width: 110,
-                      height: 80,
-                      fit: BoxFit.cover,
-                      errorWidget: (_, __, ___) => const SizedBox(width: 110, height: 80),
-                    ),
-                  ),
+                  const SizedBox(height: 10),
+                  text,
                 ],
-              ]),
+              )
+            : Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: text),
+                  if (media != null) ...[
+                    const SizedBox(width: 12),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: CachedNetworkImage(
+                        imageUrl: media.urlFor(110 * ratio),
+                        width: 110,
+                        height: 80,
+                        fit: BoxFit.cover,
+                        errorWidget: (_, _, _) => const SizedBox(width: 110, height: 80),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
       ),
     );
   }

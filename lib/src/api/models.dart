@@ -5,7 +5,8 @@ typedef Json = Map<String, dynamic>;
 
 String? _string(Object? value) => value is String && value.isNotEmpty ? value : null;
 int? _int(Object? value) => value is int ? value : (value is num ? value.toInt() : null);
-List<Json> _objects(Object? value) => value is List ? value.whereType<Map>().map((m) => m.cast<String, dynamic>()).toList() : const [];
+List<Json> _objects(Object? value) =>
+    value is List ? value.whereType<Map<dynamic, dynamic>>().map((m) => m.cast<String, dynamic>()).toList() : const [];
 DateTime? _date(Object? value) => value is String ? DateTime.tryParse(value) : null;
 
 class NamedRef {
@@ -29,7 +30,15 @@ class ImageSize {
 }
 
 class Media {
-  const Media({required this.id, required this.url, this.alt, this.width, this.height, this.role, this.sizes = const []});
+  const Media({
+    required this.id,
+    required this.url,
+    this.alt,
+    this.width,
+    this.height,
+    this.role,
+    this.sizes = const [],
+  });
 
   final String id;
   final String url;
@@ -57,12 +66,13 @@ class Media {
     final id = _string(json['id']);
     final url = _string(json['url']);
     if (id == null || url == null) return null;
-    final sizes = _objects(json['sizes'])
-        .map((s) => (_int(s['width']), _int(s['height']), _string(s['url'])))
-        .where((s) => s.$1 != null && s.$2 != null && s.$3 != null)
-        .map((s) => ImageSize(s.$1!, s.$2!, s.$3!))
-        .toList()
-      ..sort((a, b) => a.width.compareTo(b.width));
+    final sizes =
+        _objects(json['sizes'])
+            .map((s) => (_int(s['width']), _int(s['height']), _string(s['url'])))
+            .where((s) => s.$1 != null && s.$2 != null && s.$3 != null)
+            .map((s) => ImageSize(s.$1!, s.$2!, s.$3!))
+            .toList()
+          ..sort((a, b) => a.width.compareTo(b.width));
     return Media(
       id: id,
       url: url,
@@ -199,8 +209,14 @@ class SectionEntry {
 
   static List<SectionEntry> listFromJson(Json json) => _objects(json['items'])
       .where((s) => _string(s['id']) != null)
-      .map((s) => SectionEntry(s['id'] as String, _string(s['name']) ?? s['id'] as String, _int(s['posts']) ?? 0,
-          s['inNavigation'] == true))
+      .map(
+        (s) => SectionEntry(
+          s['id'] as String,
+          _string(s['name']) ?? s['id'] as String,
+          _int(s['posts']) ?? 0,
+          s['inNavigation'] == true,
+        ),
+      )
       .toList();
 }
 
@@ -249,26 +265,26 @@ class ReaderPost {
   Media? mediaById(String id) => media.where((m) => m.id == id).firstOrNull;
 
   factory ReaderPost.fromJson(Json json) => ReaderPost(
-        publicId: _string(json['publicId']) ?? '',
-        culture: _string(json['culture']) ?? 'ar',
-        title: _string(json['title']) ?? '',
-        summary: _string(json['summary']),
-        permalink: _string(json['permalink']) ?? '/',
-        publishedAt: _date(json['publishedAt']) ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
-        updatedAt: _date(json['updatedAt']),
-        kind: _string(json['kind']),
-        section: NamedRef.fromJson(json['section']),
-        authors: _objects(json['authors']).map(NamedRef.fromJson).whereType<NamedRef>().toList(),
-        keywords: _objects(json['keywords'])
-            .where((k) => _int(k['conceptId']) != null)
-            .map((k) => NamedRef('${_int(k['conceptId'])}', _string(k['label']) ?? ''))
-            .toList(),
-        media: _objects(json['media']).map(Media.fromJson).whereType<Media>().toList(),
-        languages: (json['languages'] as List?)?.whereType<String>().toList() ?? const [],
-        canonical: json['seo'] is Map ? _string((json['seo'] as Map)['canonical']) : null,
-        readingMinutes: _int(json['readingMinutes']),
-        archived: json['archived'] == true,
-      );
+    publicId: _string(json['publicId']) ?? '',
+    culture: _string(json['culture']) ?? 'ar',
+    title: _string(json['title']) ?? '',
+    summary: _string(json['summary']),
+    permalink: _string(json['permalink']) ?? '/',
+    publishedAt: _date(json['publishedAt']) ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true),
+    updatedAt: _date(json['updatedAt']),
+    kind: _string(json['kind']),
+    section: NamedRef.fromJson(json['section']),
+    authors: _objects(json['authors']).map(NamedRef.fromJson).whereType<NamedRef>().toList(),
+    keywords: _objects(json['keywords'])
+        .where((k) => _int(k['conceptId']) != null)
+        .map((k) => NamedRef('${_int(k['conceptId'])}', _string(k['label']) ?? ''))
+        .toList(),
+    media: _objects(json['media']).map(Media.fromJson).whereType<Media>().toList(),
+    languages: (json['languages'] as List?)?.whereType<String>().toList() ?? const [],
+    canonical: json['seo'] is Map ? _string((json['seo'] as Map)['canonical']) : null,
+    readingMinutes: _int(json['readingMinutes']),
+    archived: json['archived'] == true,
+  );
 }
 
 /// What `/v1/resolve` says about a site path.

@@ -20,7 +20,11 @@ void main() {
 
   test('a card missing what it needs is dropped from its page, unknown fields are ignored', () {
     final page = PostPage.fromJson({
-      'items': [card('p1'), {'publicId': 'x'}, {...card('p2'), 'future': true}],
+      'items': [
+        card('p1'),
+        {'publicId': 'x'},
+        {...card('p2'), 'future': true},
+      ],
       'next': 'abc',
     });
     expect(page.items.map((p) => p.publicId), ['p1', 'p2']);
@@ -69,16 +73,41 @@ void main() {
       'v': 1,
       'blocks': [
         {'type': 'heading', 'level': 9, 'text': 'H'},
-        {'type': 'paragraph', 'spans': [{'text': 'a', 'bold': true}, {'text': 'b', 'href': 'https://x.test'}]},
+        {
+          'type': 'paragraph',
+          'spans': [
+            {'text': 'a', 'bold': true},
+            {'text': 'b', 'href': 'https://x.test'},
+          ],
+        },
         {'type': 'hologram', 'text': '?'},
         {'type': 'image'},
-        {'type': 'list', 'ordered': true, 'items': [[{'text': 'one'}], []]},
-        {'type': 'gallery', 'mediaIds': ['f-1', 2]},
+        {
+          'type': 'list',
+          'ordered': true,
+          'items': [
+            [
+              {'text': 'one'},
+            ],
+            [],
+          ],
+        },
+        {
+          'type': 'gallery',
+          'mediaIds': ['f-1', 2],
+        },
         {'type': 'embed', 'url': 'https://youtube.test/e', 'provider': 'youtube'},
         {'type': 'divider'},
       ],
     });
-    expect(blocks.map((b) => b.runtimeType), [HeadingBlock, ParagraphBlock, ListBlock, GalleryBlock, EmbedBlock, DividerBlock]);
+    expect(blocks.map((b) => b.runtimeType), [
+      HeadingBlock,
+      ParagraphBlock,
+      ListBlock,
+      GalleryBlock,
+      EmbedBlock,
+      DividerBlock,
+    ]);
     expect((blocks[0] as HeadingBlock).level, 6);
     final spans = (blocks[1] as ParagraphBlock).spans;
     expect(spans[0].bold, isTrue);
@@ -88,6 +117,14 @@ void main() {
   });
 
   test('blocks of another version are not read', () {
-    expect(Block.listFromJson({'v': 2, 'blocks': [{'type': 'divider'}]}), isEmpty);
+    expect(
+      Block.listFromJson({
+        'v': 2,
+        'blocks': [
+          {'type': 'divider'},
+        ],
+      }),
+      isEmpty,
+    );
   });
 }

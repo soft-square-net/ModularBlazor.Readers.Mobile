@@ -3,3 +3,43 @@
 The Flutter app readers use to follow a ModularBlazor site's news, posts and articles on Android and iOS, in Arabic
 (right to left, the default) and English. It reads the public **Readers** service
 (`soft-square-net/ModularBlazor.Readers`) only, never the newsroom.
+
+## What it does (M1)
+
+- **Home** (newest posts, the site's navigation as chips), **Sections**, section/category/topic/author lists with paging
+  and pull to refresh, **Saved** posts (kept on the phone), and a **Search** tab (M2).
+- **Posts** are drawn natively from the body blocks (`/v1/posts/{id}/blocks`), with the rendered HTML as a fallback:
+  headings, paragraphs with bold/italic/links, quotes, lists, images at the size the screen needs (Storage renditions),
+  galleries, embeds and media links. Keywords open topic lists; related posts follow the body. Share sends the permalink.
+- **Links:** a site address (shared link, link inside a post) opens in the app: `/v1/resolve` says which post it is,
+  following one earlier address. Android App Links are declared for the tenant's host; verifying them needs
+  `/.well-known/assetlinks.json` on the site (and universal links on iOS need an associated domain), not done yet.
+- **Offline:** every answer is kept in SQLite with its ETag; the app revalidates (`If-None-Match` → `304`) and shows the
+  kept copy, with a banner, when the network fails.
+- **Languages:** Arabic by default (right to left), English; the reader picks among the site's cultures. Every request
+  names the culture and the site (`X-Readers-Site`), so one API host can serve many sites.
+
+## White-label builds
+
+One codebase, one app per tenant. `tenants/<tenant>.json` holds `APP_NAME`, `APP_ID`, `API_BASE_URL`, `SITE_HOST`,
+`DEFAULT_LOCALE` and `SEED_COLOR`; the site's branding from `/v1/site` (logo, primary color) overrides the look at run time.
+
+```powershell
+flutter run --dart-define-from-file=tenants/demo.json
+```
+
+Android reads the app id and name from those defines; for iOS run `dart run tool/apply_tenant.dart tenants/<tenant>.json`
+first. Keep secrets and Firebase files out of `tenants/` (`*.local.json`, `google-services.json` and
+`GoogleService-Info.plist` are ignored).
+
+## Develop
+
+- Flutter **3.50.1** (pinned in `.fvmrc` and `pubspec.yaml`), Riverpod 2, go_router, dio, drift.
+- After changing tables or strings: `dart run build_runner build` and `flutter gen-l10n`; the generated files are
+  committed.
+- `flutter analyze` and `flutter test` (unit tests for models, blocks and the API client; widget tests in Arabic and
+  English against a fake Readers server).
+- CI (`.github/workflows/ci.yml`): format, analyze, test; debug APK on Linux; iOS `--no-codesign` on macOS. No signing
+  or store upload yet.
+
+The demo tenant points at `http://10.0.2.2:5610`, the Readers playground as the Android emulator sees the host.

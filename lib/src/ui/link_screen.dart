@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -29,25 +29,25 @@ class _LinkScreenState extends ConsumerState<LinkScreen> {
 
   @override
   Widget build(BuildContext context) => FutureBuilder<Resolution>(
-        future: _resolution,
-        builder: (context, snapshot) {
-          final answer = snapshot.data;
-          if (answer is ResolvedPost) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              if (mounted) {
-                context.pushReplacement('/app/post/${Uri.encodeComponent(answer.publicId)}?culture=${answer.culture}');
-              }
-            });
+    future: _resolution,
+    builder: (context, snapshot) {
+      final answer = snapshot.data;
+      if (answer is ResolvedPost) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            context.pushReplacement('/app/post/${Uri.encodeComponent(answer.publicId)}?culture=${answer.culture}');
           }
-          return Scaffold(
-            appBar: AppBar(),
-            body: switch (snapshot) {
-              AsyncSnapshot(hasError: true) => Failed(onRetry: () => setState(() => _resolution = _resolve())),
-              AsyncSnapshot(data: GonePost()) => Empty(context.l10n.gone),
-              AsyncSnapshot(data: NotFoundPath()) => Empty(context.l10n.notFound),
-              _ => const Loading(),
-            },
-          );
+        });
+      }
+      return Scaffold(
+        appBar: AppBar(),
+        body: switch (snapshot) {
+          AsyncSnapshot(hasError: true) => Failed(onRetry: () => setState(() => _resolution = _resolve())),
+          AsyncSnapshot(data: GonePost()) => Empty(context.l10n.gone),
+          AsyncSnapshot(data: NotFoundPath()) => Empty(context.l10n.notFound),
+          _ => const Loading(),
         },
       );
+    },
+  );
 }

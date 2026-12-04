@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -49,10 +49,13 @@ final cultureProvider = NotifierProvider<CultureController, String>(CultureContr
 
 final localeProvider = Provider<Locale>((ref) => Locale(ref.watch(cultureProvider)));
 
-final siteProvider = FutureProvider<Fetched<SiteInfo>>((ref) => ref.watch(apiProvider).site(ref.watch(cultureProvider)));
+final siteProvider = FutureProvider<Fetched<SiteInfo>>(
+  (ref) => ref.watch(apiProvider).site(ref.watch(cultureProvider)),
+);
 
-final sectionsProvider =
-    FutureProvider<List<SectionEntry>>((ref) async => (await ref.watch(apiProvider).sections(ref.watch(cultureProvider))).value);
+final sectionsProvider = FutureProvider<List<SectionEntry>>(
+  (ref) async => (await ref.watch(apiProvider).sections(ref.watch(cultureProvider))).value,
+);
 
 /// The app's colour: the site's branding when it has one, else the build's.
 final seedColorProvider = Provider<Color>((ref) {
@@ -62,7 +65,14 @@ final seedColorProvider = Provider<Color>((ref) {
 
 /// A list read page by page (`home`, `sections/{id}`, `categories/{id}`, `topics/{id}`, `authors/{id}`).
 class PostListState {
-  const PostListState({this.items = const [], this.next, this.loading = false, this.error, this.offline = false, this.done = false});
+  const PostListState({
+    this.items = const [],
+    this.next,
+    this.loading = false,
+    this.error,
+    this.offline = false,
+    this.done = false,
+  });
   final List<PostCard> items;
   final String? next;
   final bool loading;
@@ -70,15 +80,21 @@ class PostListState {
   final bool offline;
   final bool done;
 
-  PostListState copyWith({List<PostCard>? items, String? next, bool? loading, Object? error, bool? offline, bool? done}) =>
-      PostListState(
-        items: items ?? this.items,
-        next: next ?? this.next,
-        loading: loading ?? this.loading,
-        error: error,
-        offline: offline ?? this.offline,
-        done: done ?? this.done,
-      );
+  PostListState copyWith({
+    List<PostCard>? items,
+    String? next,
+    bool? loading,
+    Object? error,
+    bool? offline,
+    bool? done,
+  }) => PostListState(
+    items: items ?? this.items,
+    next: next ?? this.next,
+    loading: loading ?? this.loading,
+    error: error,
+    offline: offline ?? this.offline,
+    done: done ?? this.done,
+  );
 }
 
 class PostListController extends FamilyNotifier<PostListState, String> {
@@ -139,13 +155,18 @@ final postProvider = FutureProvider.family<PostView, (String, String)>((ref, key
   return PostView(post.value, blocks, html, related, offline: post.offline);
 });
 
-final savedProvider = StreamProvider<List<PostCard>>((ref) => ref
-    .watch(dbProvider)
-    .watchSaved(ref.watch(cultureProvider))
-    .map((rows) => rows
-        .map((r) => PostCard.fromJson((jsonDecode(r.card) as Map).cast<String, dynamic>()))
-        .whereType<PostCard>()
-        .toList()));
+final savedProvider = StreamProvider<List<PostCard>>(
+  (ref) => ref
+      .watch(dbProvider)
+      .watchSaved(ref.watch(cultureProvider))
+      .map(
+        (rows) => rows
+            .map((r) => PostCard.fromJson((jsonDecode(r.card) as Map).cast<String, dynamic>()))
+            .whereType<PostCard>()
+            .toList(),
+      ),
+);
 
 final isSavedProvider = StreamProvider.family<bool, (String, String)>(
-    (ref, key) => ref.watch(dbProvider).watchIsSaved(key.$1, key.$2));
+  (ref, key) => ref.watch(dbProvider).watchIsSaved(key.$1, key.$2),
+);
