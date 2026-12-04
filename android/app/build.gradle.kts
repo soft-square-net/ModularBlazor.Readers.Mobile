@@ -29,7 +29,9 @@ android {
 
     defaultConfig {
         applicationId = dartDefines["APP_ID"] ?: "net.softsquare.readers.demo"
-        resValue("string", "app_name", (dartDefines["APP_NAME"] ?: "Readers").replace("'", "\\'"))
+        // The launcher label, escaped for the manifest's XML.
+        manifestPlaceholders["appName"] = (dartDefines["APP_NAME"] ?: "Readers")
+            .replace("&", "&amp;").replace("<", "&lt;").replace("\"", "&quot;")
         // Links to the site's own pages open in the app (resolved through /v1/resolve).
         manifestPlaceholders["siteHost"] = dartDefines["SITE_HOST"] ?: "demo.localhost"
         minSdk = flutter.minSdkVersion
