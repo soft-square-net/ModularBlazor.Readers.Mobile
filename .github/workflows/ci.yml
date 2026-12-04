@@ -36,6 +36,7 @@ jobs:
         with:
           flutter-version-file: pubspec.yaml
           cache: true
+      - run: dart run tool/apply_tenant.dart tenants/demo.json
       - run: flutter build apk --debug --dart-define-from-file=tenants/demo.json
 
   ios:
