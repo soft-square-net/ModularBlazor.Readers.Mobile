@@ -1,3 +1,5 @@
+import java.util.Base64
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -9,7 +11,7 @@ plugins {
 val dartDefines: Map<String, String> = (project.findProperty("dart-defines") as String?)
     ?.split(",")
     ?.mapNotNull { encoded ->
-        val pair = String(java.util.Base64.getDecoder().decode(encoded), Charsets.UTF_8).split("=", limit = 2)
+        val pair = String(Base64.getDecoder().decode(encoded), Charsets.UTF_8).split("=", limit = 2)
         if (pair.size == 2) pair[0] to pair[1] else null
     }
     ?.toMap()
