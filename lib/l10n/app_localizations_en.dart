@@ -73,9 +73,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchHint => 'Search news, articles and the archive';
 
   @override
-  String get searchSoon => 'Search is coming soon';
-
-  @override
   String get noSaved => 'You have not saved anything yet';
 
   @override
@@ -88,4 +85,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String by(String names) {
     return 'By $names';
   }
+
+  @override
+  String get searchUnavailable => 'Search is not available right now';
+
+  @override
+  String noResults(String query) {
+    return 'No results for “$query”';
+  }
+
+  @override
+  String get similarWords => 'Few posts had these exact words, so these match similar words';
+
+  @override
+  String get scopeAll => 'All';
+
+  @override
+  String get scopeCurrent => 'Current';
+
+  @override
+  String get scopeArchive => 'Archive';
+
+  @override
+  String get topic => 'Topic';
 }
