@@ -17,9 +17,15 @@
   "save": "Save",
   "unsave": "Remove from saved",
   "searchHint": "Search news, articles and the archive",
-  "searchSoon": "Search is coming soon",
   "noSaved": "You have not saved anything yet",
   "noPosts": "No posts",
   "language": "Language",
-  "by": "By {names}"
+  "by": "By {names}",
+  "searchUnavailable": "Search is not available right now",
+  "noResults": "No results for “{query}”",
+  "similarWords": "Few posts had these exact words, so these match similar words",
+  "scopeAll": "All",
+  "scopeCurrent": "Current",
+  "scopeArchive": "Archive",
+  "topic": "Topic"
 }

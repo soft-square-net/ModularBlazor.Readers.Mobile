@@ -12,24 +12,48 @@ The Flutter app readers use to follow a ModularBlazor site's news, posts and art
   headings, paragraphs with bold/italic/links, quotes, lists, images at the size the screen needs (Storage renditions),
   galleries, embeds and media links. Keywords open topic lists; related posts follow the body. Share sends the permalink.
 - **Links:** a site address (shared link, link inside a post) opens in the app: `/v1/resolve` says which post it is,
-  following one earlier address. Android App Links are declared for the tenant's host; verifying them needs
-  `/.well-known/assetlinks.json` on the site (and universal links on iOS need an associated domain), not done yet.
+  following one earlier address. Android App Links (`autoVerify`) and iOS universal links (`applinks:` associated
+  domain in `ios/Runner/Runner.entitlements`) name the tenant's `SITE_HOST`. The site answers the matching
+  `/.well-known/assetlinks.json` and `apple-app-site-association` from Readers.Api's `Readers:Apps:{tenant}`, which needs
+  the app's signing SHA-256 and the Apple team id (see the Readers README, "App links").
 - **Offline:** every answer is kept in SQLite with its ETag; the app revalidates (`If-None-Match` → `304`) and shows the
   kept copy, with a banner, when the network fails.
 - **Languages:** Arabic by default (right to left), English; the reader picks among the site's cultures. Every request
   names the culture and the site (`X-Readers-Site`), so one API host can serve many sites.
 
+## Search (M2)
+
+One box searches the site's posts and its archive (`POST /v1/search`). While typing, suggestions show topics first,
+then titles; topics open their lists. Results mark the matched words. Filters come from the facets: scope with counts
+(all, current, archive), sections and years. The topics the query names appear as chips. When few posts match exactly,
+the app says it is showing similar words. Searches are never stored offline, and a `503` says search is unavailable.
+
 ## White-label builds
 
 One codebase, one app per tenant. `tenants/<tenant>.json` holds `APP_NAME`, `APP_ID`, `API_BASE_URL`, `SITE_HOST`,
-`DEFAULT_LOCALE` and `SEED_COLOR`; the site's branding from `/v1/site` (logo, primary color) overrides the look at run time.
+`DEFAULT_LOCALE`, `SEED_COLOR`, `SPLASH_COLOR` and `SPLASH_COLOR_DARK`; the site's branding from `/v1/site` (logo,
+primary color) overrides the look at run time. `tenants/<tenant>/` holds its images:
+
+| File | Use |
+|---|---|
+| `icon.png` | Launcher icon, 1024×1024, no transparency (required) |
+| `icon_foreground.png` | Android adaptive icon foreground, 1024×1024 with transparency, on `SEED_COLOR`; the outer 16% is cropped |
+| `splash.png` | Splash logo, 1152×1152 with transparency; Android 12+ shows only the middle 768 circle |
 
 ```powershell
 flutter run --dart-define-from-file=tenants/demo.json
 ```
 
-Android reads the app id and name from those defines; for iOS run `dart run tool/apply_tenant.dart tenants/<tenant>.json`
-first. Keep secrets and Firebase files out of `tenants/` (`*.local.json`, `google-services.json` and
+Before building a tenant, on any platform:
+
+```powershell
+dart run tool/apply_tenant.dart tenants/demo.json
+```
+
+It writes the iOS identity (`ios/Flutter/Tenant.xcconfig`: bundle id, name, site host) and makes the icons and splash
+screens for Android and iOS (`flutter_launcher_icons`, `flutter_native_splash`). Android reads the app id, name and host
+from the build's defines. The generated files in `android/` and `ios/` are committed for the demo tenant only: commit
+nothing a build for another tenant changes. Keep secrets and Firebase files out of `tenants/` (`*.local.json`, `google-services.json` and
 `GoogleService-Info.plist` are ignored).
 
 ## Develop

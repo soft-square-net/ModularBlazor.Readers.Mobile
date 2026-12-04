@@ -2,4 +2,5 @@
 // The tenant (tool/apply_tenant.dart writes Tenant.xcconfig); these are the defaults.
 APP_BUNDLE_ID = net.softsquare.readers.demo
 APP_DISPLAY_NAME = Readers
+APP_SITE_HOST = demo.localhost
 #include? "Tenant.xcconfig"
