@@ -1,0 +1,8 @@
+{
+  "APP_NAME": "Readers Demo",
+  "APP_ID": "net.softsquare.readers.demo",
+  "API_BASE_URL": "http://10.0.2.2:5610",
+  "SITE_HOST": "demo.localhost",
+  "DEFAULT_LOCALE": "ar",
+  "SEED_COLOR": "#0A5C36"
+}

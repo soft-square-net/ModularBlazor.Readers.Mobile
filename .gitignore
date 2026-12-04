@@ -30,3 +30,5 @@ ios/Runner/GeneratedPluginRegistrant.*
 **/google-services.json
 **/GoogleService-Info.plist
 tenants/*.local.json
+# Written per build by tool/apply_tenant.dart
+ios/Flutter/Tenant.xcconfig
