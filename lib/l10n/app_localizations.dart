@@ -194,12 +194,6 @@ abstract class AppLocalizations {
   /// **'ابحث في الأخبار والمقالات والأرشيف'**
   String get searchHint;
 
-  /// No description provided for @searchSoon.
-  ///
-  /// In ar, this message translates to:
-  /// **'البحث قادم قريبًا'**
-  String get searchSoon;
-
   /// No description provided for @noSaved.
   ///
   /// In ar, this message translates to:
@@ -223,6 +217,48 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بقلم {names}'**
   String by(String names);
+
+  /// No description provided for @searchUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'البحث غير متاح الآن'**
+  String get searchUnavailable;
+
+  /// No description provided for @noResults.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج لـ «{query}»'**
+  String noResults(String query);
+
+  /// No description provided for @similarWords.
+  ///
+  /// In ar, this message translates to:
+  /// **'لم نجد الكلمات كما كُتبت، فهذه نتائج لكلمات قريبة منها'**
+  String get similarWords;
+
+  /// No description provided for @scopeAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get scopeAll;
+
+  /// No description provided for @scopeCurrent.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحالي'**
+  String get scopeCurrent;
+
+  /// No description provided for @scopeArchive.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأرشيف'**
+  String get scopeArchive;
+
+  /// No description provided for @topic.
+  ///
+  /// In ar, this message translates to:
+  /// **'موضوع'**
+  String get topic;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

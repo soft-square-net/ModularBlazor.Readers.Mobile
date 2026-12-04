@@ -19,6 +19,13 @@ The Flutter app readers use to follow a ModularBlazor site's news, posts and art
 - **Languages:** Arabic by default (right to left), English; the reader picks among the site's cultures. Every request
   names the culture and the site (`X-Readers-Site`), so one API host can serve many sites.
 
+## Search (M2)
+
+One box searches the site's posts and its archive (`POST /v1/search`). While typing, suggestions show topics first,
+then titles; topics open their lists. Results mark the matched words. Filters come from the facets: scope with counts
+(all, current, archive), sections and years. The topics the query names appear as chips. When few posts match exactly,
+the app says it is showing similar words. Searches are never stored offline, and a `503` says search is unavailable.
+
 ## White-label builds
 
 One codebase, one app per tenant. `tenants/<tenant>.json` holds `APP_NAME`, `APP_ID`, `API_BASE_URL`, `SITE_HOST`,

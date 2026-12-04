@@ -4,6 +4,7 @@ import 'package:dio/dio.dart';
 
 import 'blocks.dart';
 import 'models.dart';
+import 'search.dart';
 
 /// A stored answer: its ETag and body, kept to revalidate (304) and to read offline.
 class StoredResponse {
@@ -35,6 +36,11 @@ class ReadersUnavailable implements Exception {
   final String message;
   @override
   String toString() => 'ReadersUnavailable: $message';
+}
+
+/// Search is switched off or its cluster is away (503).
+class SearchUnavailable implements Exception {
+  const SearchUnavailable();
 }
 
 /// The thing asked for does not exist (404) or was removed (410).
@@ -119,6 +125,42 @@ class ReadersApi {
       return PostPage.fromJson(got.value).items;
     } on ReadersNotFound {
       return const [];
+    }
+  }
+
+  /// One page of a search; never stored (answers are `no-store` and change with every post).
+  Future<SearchPage> search(SearchQuery query, String culture, {String? cursor, int take = 20}) async {
+    final Response<String> response;
+    try {
+      response = await dio.post<String>(
+        '/v1/search',
+        data: query.toJson(culture, cursor: cursor, take: take),
+        options: Options(responseType: ResponseType.plain, contentType: Headers.jsonContentType),
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 503) throw const SearchUnavailable();
+      throw ReadersUnavailable(e.message ?? 'network');
+    }
+    if (response.statusCode == 503) throw const SearchUnavailable();
+    if (response.statusCode != 200) throw ReadersUnavailable('HTTP ${response.statusCode}');
+    final json = jsonDecode(response.data ?? '{}');
+    if (json is! Map) throw const ReadersUnavailable('unexpected answer');
+    return SearchPage.fromJson(json.cast<String, dynamic>());
+  }
+
+  /// Topics and titles for what the reader has typed so far; empty when it cannot tell.
+  Future<Suggestions> suggest(String typed, String culture) async {
+    try {
+      final response = await dio.get<String>(
+        '/v1/search/suggest',
+        queryParameters: {'q': typed, 'culture': culture},
+        options: Options(responseType: ResponseType.plain),
+      );
+      if (response.statusCode != 200) return Suggestions.empty;
+      final json = jsonDecode(response.data ?? '{}');
+      return json is Map ? Suggestions.fromJson(json.cast<String, dynamic>()) : Suggestions.empty;
+    } on DioException {
+      return Suggestions.empty;
     }
   }
 

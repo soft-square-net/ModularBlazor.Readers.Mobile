@@ -82,9 +82,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchHint => 'ابحث في الأخبار والمقالات والأرشيف';
 
   @override
-  String get searchSoon => 'البحث قادم قريبًا';
-
-  @override
   String get noSaved => 'لم تحفظ أي مقال بعد';
 
   @override
@@ -97,4 +94,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String by(String names) {
     return 'بقلم $names';
   }
+
+  @override
+  String get searchUnavailable => 'البحث غير متاح الآن';
+
+  @override
+  String noResults(String query) {
+    return 'لا نتائج لـ «$query»';
+  }
+
+  @override
+  String get similarWords => 'لم نجد الكلمات كما كُتبت، فهذه نتائج لكلمات قريبة منها';
+
+  @override
+  String get scopeAll => 'الكل';
+
+  @override
+  String get scopeCurrent => 'الحالي';
+
+  @override
+  String get scopeArchive => 'الأرشيف';
+
+  @override
+  String get topic => 'موضوع';
 }
