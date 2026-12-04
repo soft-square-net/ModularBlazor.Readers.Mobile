@@ -36,6 +36,19 @@ jobs:
         with:
           flutter-version-file: pubspec.yaml
           cache: true
+      # Install the NDK Flutter asks for before Gradle does: the runner's download sometimes arrives corrupt
+      # ("Error reading Zip content"), so it is retried here instead of failing the build.
+      - name: Install the Android NDK
+        run: |
+          ndk=$(grep -oP 'val ndkVersion: String = "\K[^"]+' "$FLUTTER_ROOT/packages/flutter_tools/gradle/src/main/kotlin/FlutterExtension.kt")
+          test -n "$ndk" || { echo "NDK version not found in Flutter's Gradle plugin"; exit 1; }
+          echo "NDK $ndk"
+          for attempt in 1 2 3; do
+            rm -rf "$ANDROID_HOME/ndk/$ndk"
+            (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "ndk;$ndk" > /dev/null && exit 0
+            echo "attempt $attempt failed"; sleep 15
+          done
+          exit 1
       - run: dart run tool/apply_tenant.dart tenants/demo.json
       - run: flutter build apk --debug --dart-define-from-file=tenants/demo.json
 
