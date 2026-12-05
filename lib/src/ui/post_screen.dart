@@ -84,6 +84,7 @@ class PostScreen extends ConsumerWidget {
         'id': post.lead!.id,
         'url': post.lead!.url,
         'alt': post.lead!.alt,
+        if (post.lead!.withdrawn) 'withdrawn': <String, dynamic>{},
         'width': post.lead!.width,
         'height': post.lead!.height,
         'sizes': [
@@ -111,7 +112,9 @@ class _PostBody extends StatelessWidget {
     return ListView(
       children: [
         if (view.offline) const OfflineBanner(),
-        if (lead != null)
+        if (lead != null && lead.withdrawn)
+          WithdrawnBox(aspectRatio: lead.aspectRatio)
+        else if (lead != null)
           LayoutBuilder(
             builder: (context, box) => AspectRatio(
               aspectRatio: lead.aspectRatio ?? 16 / 9,

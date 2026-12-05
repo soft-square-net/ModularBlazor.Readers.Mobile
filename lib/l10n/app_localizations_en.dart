@@ -55,6 +55,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get archived => 'From the archive';
 
   @override
+  String get imageWithdrawn => 'Image withdrawn';
+
+  @override
   String get notFound => 'Page not found';
 
   @override

@@ -67,3 +67,37 @@ class Empty extends StatelessWidget {
     ),
   );
 }
+
+/// Where a withdrawn picture, video or sound was: a box of its shape saying so. No link, nothing to load.
+class WithdrawnBox extends StatelessWidget {
+  const WithdrawnBox({super.key, this.aspectRatio, this.width, this.height}) : _shaped = true;
+
+  /// Fills the space given (a gallery page).
+  const WithdrawnBox.fill({super.key}) : aspectRatio = null, width = null, height = null, _shaped = false;
+
+  /// A small box of a fixed size (a list's thumbnail).
+  final double? width;
+  final double? height;
+
+  /// The picture's shape; 16:9 when unknown.
+  final double? aspectRatio;
+  final bool _shaped;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final box = Container(
+      width: width,
+      height: height,
+      color: theme.colorScheme.surfaceContainerHighest,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.all(4),
+      child: Text(
+        context.l10n.imageWithdrawn,
+        textAlign: TextAlign.center,
+        style: theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+      ),
+    );
+    return !_shaped || width != null ? box : AspectRatio(aspectRatio: aspectRatio ?? 16 / 9, child: box);
+  }
+}

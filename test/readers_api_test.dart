@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:readers_mobile/src/api/models.dart';
+import 'package:readers_mobile/src/api/media_cache.dart';
 import 'package:readers_mobile/src/api/readers_api.dart';
 
 import 'fake_server.dart';
@@ -61,7 +62,8 @@ void main() {
     });
     await api.list('home', 'ar');
     await api.list('home', 'en');
-    expect(store.entries.keys, hasLength(2));
+    // Besides the answers, the store keeps the addresses of media they name (for withdrawals).
+    expect(store.entries.keys.where((k) => !k.startsWith(MediaCache.keyPrefix)), hasLength(2));
   });
 
   test('a removed post is not found and says it is gone', () async {

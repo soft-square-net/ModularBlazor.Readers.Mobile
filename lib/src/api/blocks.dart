@@ -33,6 +33,12 @@ sealed class Block {
   /// The block, or null for a type this app does not know (or one missing what it needs).
   static Block? fromJson(Json json) {
     String? text(String key) => json[key] is String && (json[key] as String).isNotEmpty ? json[key] as String : null;
+    // A withdrawn file's image, video or audio block: its place, no address.
+    if (json['withdrawn'] is Map && const ['image', 'video', 'audio'].contains(json['type'])) {
+      final id = text('mediaId');
+      int? size(String key) => json[key] is num ? (json[key] as num).toInt() : null;
+      return id == null ? null : WithdrawnBlock(id, width: size('width'), height: size('height'));
+    }
     switch (json['type']) {
       case 'heading':
         final value = text('text');
@@ -119,6 +125,13 @@ class ImageBlock extends Block {
   final String? alt;
   final String? caption;
   final String? credit;
+}
+
+class WithdrawnBlock extends Block {
+  const WithdrawnBlock(this.mediaId, {this.width, this.height});
+  final String mediaId;
+  final int? width;
+  final int? height;
 }
 
 class GalleryBlock extends Block {

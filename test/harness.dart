@@ -60,7 +60,11 @@ Reply site(RequestOptions r) => switch (r.path) {
   _ => const Reply(404),
 };
 
-Future<FakeServer> pumpApp(WidgetTester tester, {Map<String, Object> prefs = const {}}) async {
+Future<FakeServer> pumpApp(
+  WidgetTester tester, {
+  Map<String, Object> prefs = const {},
+  Reply Function(RequestOptions) handler = site,
+}) async {
   // A phone: 360 x 800 logical pixels.
   tester.view.physicalSize = const Size(1080, 2400);
   tester.view.devicePixelRatio = 3;
@@ -68,7 +72,7 @@ Future<FakeServer> pumpApp(WidgetTester tester, {Map<String, Object> prefs = con
   await initializeDateFormatting();
   SharedPreferences.setMockInitialValues(prefs);
   final preferences = await SharedPreferences.getInstance();
-  final server = FakeServer(site);
+  final server = FakeServer(handler);
   final config = AppConfig(
     appName: 'Readers',
     apiBaseUrl: Uri.parse('https://api.test'),

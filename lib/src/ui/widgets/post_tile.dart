@@ -60,7 +60,12 @@ class PostTile extends StatelessWidget {
             ? Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (media != null)
+                  if (media != null && media.withdrawn)
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(8),
+                      child: WithdrawnBox(aspectRatio: media.aspectRatio),
+                    )
+                  else if (media != null)
                     LayoutBuilder(
                       builder: (_, box) => ClipRRect(
                         borderRadius: BorderRadius.circular(8),
@@ -86,13 +91,15 @@ class PostTile extends StatelessWidget {
                     const SizedBox(width: 12),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(6),
-                      child: CachedNetworkImage(
-                        imageUrl: media.urlFor(110 * ratio),
-                        width: 110,
-                        height: 80,
-                        fit: BoxFit.cover,
-                        errorWidget: (_, _, _) => const SizedBox(width: 110, height: 80),
-                      ),
+                      child: media.withdrawn
+                          ? const WithdrawnBox(width: 110, height: 80)
+                          : CachedNetworkImage(
+                              imageUrl: media.urlFor(110 * ratio),
+                              width: 110,
+                              height: 80,
+                              fit: BoxFit.cover,
+                              errorWidget: (_, _, _) => const SizedBox(width: 110, height: 80),
+                            ),
                     ),
                   ],
                 ],

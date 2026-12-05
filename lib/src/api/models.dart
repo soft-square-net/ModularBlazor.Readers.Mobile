@@ -38,10 +38,16 @@ class Media {
     this.height,
     this.role,
     this.sizes = const [],
+    this.withdrawn = false,
   });
 
   final String id;
+
+  /// Empty when [withdrawn].
   final String url;
+
+  /// The newsroom took the file down: no address; a placeholder of its size is shown.
+  final bool withdrawn;
   final String? alt;
   final int? width;
   final int? height;
@@ -65,6 +71,16 @@ class Media {
     if (json is! Map) return null;
     final id = _string(json['id']);
     final url = _string(json['url']);
+    if (id != null && json['withdrawn'] is Map) {
+      return Media(
+        id: id,
+        url: '',
+        width: _int(json['width']),
+        height: _int(json['height']),
+        role: _string(json['role']),
+        withdrawn: true,
+      );
+    }
     if (id == null || url == null) return null;
     final sizes =
         _objects(json['sizes'])

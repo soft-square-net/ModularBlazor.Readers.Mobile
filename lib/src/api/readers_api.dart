@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 
 import 'blocks.dart';
+import 'media_cache.dart';
 import 'models.dart';
 import 'search.dart';
 
@@ -60,7 +61,18 @@ class Fetched<T> {
 /// (so CDN and output caches key on it), revalidates with the stored ETag, and falls back to the stored answer when
 /// the network fails.
 class ReadersApi {
-  ReadersApi({required this.dio, required this.siteHost, required this.store}) {
+  ReadersApi({
+    required this.dio,
+    required this.siteHost,
+    required this.store,
+    Future<void> Function(String url)? evictImage,
+    Future<void> Function(String mediaId)? onWithdrawn,
+  }) : media = MediaCache(
+         store: store,
+         siteHost: siteHost,
+         evict: evictImage ?? (_) async {},
+         onWithdrawn: onWithdrawn,
+       ) {
     dio.options
       ..headers['X-Readers-Site'] = siteHost
       ..headers['Accept'] = 'application/json'
@@ -74,6 +86,9 @@ class ReadersApi {
   final Dio dio;
   final String siteHost;
   final ResponseStore store;
+
+  /// Evicts withdrawn files from the phone's caches.
+  final MediaCache media;
 
   Future<Fetched<SiteInfo>> site(String culture) async {
     final got = await _getJson('/v1/site', {'culture': culture});
@@ -145,6 +160,7 @@ class ReadersApi {
     if (response.statusCode != 200) throw ReadersUnavailable('HTTP ${response.statusCode}');
     final json = jsonDecode(response.data ?? '{}');
     if (json is! Map) throw const ReadersUnavailable('unexpected answer');
+    await media.observe(response.data ?? '{}');
     return SearchPage.fromJson(json.cast<String, dynamic>());
   }
 
@@ -220,6 +236,9 @@ class ReadersApi {
         return Fetched(stored.body);
       case 200:
         final body = response.data ?? '';
+        // The answer being replaced may name addresses the new one withdraws.
+        if (stored != null) await media.observe(stored.body);
+        await media.observe(body);
         await store.write(key, StoredResponse(response.headers.value('etag'), body, DateTime.now().toUtc()));
         return Fetched(body);
       case 404:

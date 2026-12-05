@@ -158,6 +158,12 @@ abstract class AppLocalizations {
   /// **'من الأرشيف'**
   String get archived;
 
+  /// No description provided for @imageWithdrawn.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورة محجوبة'**
+  String get imageWithdrawn;
+
   /// No description provided for @notFound.
   ///
   /// In ar, this message translates to:

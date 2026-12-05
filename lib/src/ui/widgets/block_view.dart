@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../api/blocks.dart';
 import '../../api/models.dart';
 import '../../routing/router.dart';
+import 'common.dart';
 
 /// Opens a link from a post: site paths stay in the app, web addresses go to the browser.
 void openLink(BuildContext context, String href) {
@@ -67,6 +68,7 @@ class _BlockViewState extends State<BlockView> {
   Widget _image(BuildContext context, String mediaId, {String? url, String? alt, String? caption, String? credit}) {
     final media = widget.post.mediaById(mediaId);
     final theme = Theme.of(context);
+    if (media?.withdrawn ?? false) return WithdrawnBox(aspectRatio: media!.aspectRatio);
     return LayoutBuilder(
       builder: (context, box) {
         final src = media?.urlFor(box.maxWidth * MediaQuery.devicePixelRatioOf(context)) ?? url;
@@ -144,6 +146,9 @@ class _BlockViewState extends State<BlockView> {
         caption: caption,
         credit: credit,
       ),
+      WithdrawnBlock(:final width, :final height) => WithdrawnBox(
+        aspectRatio: width != null && height != null && height > 0 ? width / height : null,
+      ),
       GalleryBlock(:final mediaIds, :final caption) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -152,7 +157,13 @@ class _BlockViewState extends State<BlockView> {
             child: PageView(
               children: [
                 for (final id in mediaIds)
-                  Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: _image(context, id)),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    // The page has a fixed height: a placeholder fills it, whatever its picture's shape was.
+                    child: (widget.post.mediaById(id)?.withdrawn ?? false)
+                        ? const WithdrawnBox.fill()
+                        : _image(context, id),
+                  ),
               ],
             ),
           ),
