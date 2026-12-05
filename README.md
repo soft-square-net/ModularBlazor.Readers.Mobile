@@ -4,6 +4,20 @@ The Flutter app readers use to follow a ModularBlazor site's news, posts and art
 (right to left, the default) and English. It reads the public **Readers** service
 (`soft-square-net/ModularBlazor.Readers`) only, never the newsroom.
 
+## Withdrawn pictures
+
+When the newsroom takes a file down (MD3), the API names it with `withdrawn` and no address. The app removes the bytes
+it cached for that media id (it remembers each address it was given), shows "Image withdrawn" / «صورة محجوبة» in a box
+of the picture's shape (posts, lists, saved posts, blocks and galleries; video and audio blocks too) and updates saved
+posts. A phone that is offline, or has fetched nothing naming the file since the withdrawal, still holds its copy.
+
+### الصور المحجوبة
+
+عندما تحجب غرفة الأخبار ملفًا (MD3)، تسمّيه الواجهة بـ`withdrawn` دون عنوان. يحذف التطبيق ما خزّنه لمعرّف الوسيط
+(يتذكّر كل عنوان وصله)، ويعرض «صورة محجوبة» في مربع بشكل الصورة (المنشورات والقوائم والمحفوظات والكتل والمعارض،
+وكذلك كتل الفيديو والصوت)، ويحدّث المنشورات المحفوظة. الهاتف غير المتصل، أو الذي لم يجلب منذ الحجب أي إجابة تذكر
+الملف، يحتفظ بنسخته.
+
 ## What it does (M1)
 
 - **Home** (newest posts, the site's navigation as chips), **Sections**, section/category/topic/author lists with paging

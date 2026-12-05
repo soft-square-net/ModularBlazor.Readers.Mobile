@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:dio/dio.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -24,10 +25,15 @@ final dbProvider = Provider<LocalDb>((ref) {
 
 final apiProvider = Provider<ReadersApi>((ref) {
   final config = ref.watch(configProvider);
+  final db = ref.watch(dbProvider);
   return ReadersApi(
     dio: Dio(BaseOptions(baseUrl: config.apiBaseUrl.toString())),
     siteHost: config.siteHost,
-    store: DbResponseStore(ref.watch(dbProvider)),
+    store: DbResponseStore(db),
+    evictImage: (url) async {
+      await CachedNetworkImage.evictFromCache(url);
+    },
+    onWithdrawn: db.withdrawSavedMedia,
   );
 });
 

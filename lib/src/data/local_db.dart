@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import '../api/media_cache.dart';
 import '../api/readers_api.dart';
 
 part 'local_db.g.dart';
@@ -34,11 +37,32 @@ class LocalDb extends _$LocalDb {
   @override
   int get schemaVersion => 1;
 
-  /// Keeps the newest [keep] answers; older ones go (saved posts stay).
+  /// Keeps the newest [keep] answers; older ones go (saved posts stay, and so do the media addresses, which a later
+  /// withdrawal needs).
   Future<void> trimCache({int keep = 2000}) => customStatement(
-    'DELETE FROM http_cache WHERE key NOT IN (SELECT key FROM http_cache ORDER BY stored_at DESC LIMIT ?)',
-    [keep],
+    'DELETE FROM http_cache WHERE key NOT LIKE ?1 AND key NOT IN '
+    '(SELECT key FROM http_cache WHERE key NOT LIKE ?1 ORDER BY stored_at DESC LIMIT ?2)',
+    ['${MediaCache.keyPrefix}%', keep],
   );
+
+  /// Saved posts whose picture was withdrawn keep its place and lose its addresses.
+  Future<void> withdrawSavedMedia(String mediaId) async {
+    for (final row in await select(savedPosts).get()) {
+      final card = jsonDecode(row.card);
+      if (card is! Map) continue;
+      final lead = card['leadMedia'];
+      if (lead is! Map || lead['id'] != mediaId || lead['withdrawn'] != null) continue;
+      card['leadMedia'] = {
+        'id': mediaId,
+        'width': lead['width'],
+        'height': lead['height'],
+        'withdrawn': <String, dynamic>{},
+      };
+      await (update(savedPosts)..where((s) => s.publicId.equals(row.publicId) & s.culture.equals(row.culture))).write(
+        SavedPostsCompanion(card: Value(jsonEncode(card))),
+      );
+    }
+  }
 
   Stream<List<SavedPost>> watchSaved(String culture) =>
       (select(savedPosts)

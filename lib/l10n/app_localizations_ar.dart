@@ -64,6 +64,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get archived => 'من الأرشيف';
 
   @override
+  String get imageWithdrawn => 'صورة محجوبة';
+
+  @override
   String get notFound => 'الصفحة غير موجودة';
 
   @override
