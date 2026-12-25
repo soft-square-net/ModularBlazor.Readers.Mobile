@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import '../api/models.dart';
 import '../state/providers.dart';
+import '../ui/author_screen.dart';
 import '../ui/home_shell.dart';
 import '../ui/link_screen.dart';
 import '../ui/list_screen.dart';
@@ -43,10 +44,12 @@ final routerProvider = Provider<GoRouter>(
       ),
       GoRoute(
         path: '/app/list/:kind/:id',
-        builder: (_, state) => ListScreen(
-          source: '${state.pathParameters['kind']}/${state.pathParameters['id']}',
-          title: state.uri.queryParameters['title'] ?? '',
-        ),
+        builder: (_, state) {
+          final kind = state.pathParameters['kind']!;
+          final id = state.pathParameters['id']!;
+          final title = state.uri.queryParameters['title'] ?? '';
+          return kind == 'authors' ? AuthorScreen(id: id, name: title) : ListScreen(source: '$kind/$id', title: title);
+        },
       ),
       GoRoute(
         path: '/app/link',

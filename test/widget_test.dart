@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -82,5 +83,68 @@ void main() {
 
     expect(find.text('صورة محجوبة'), findsNWidgets(2));
     expect(find.byType(CachedNetworkImage), findsNothing);
+  });
+
+  Reply byAuthors(RequestOptions r, {bool known = true}) => switch (r.path) {
+    '/v1/posts/p1' => Reply.json({
+      'publicId': 'p1',
+      'culture': r.queryParameters['culture'],
+      'title': 'عنوان المقال',
+      'permalink': '/news/p1',
+      'publishedAt': '2026-12-01T10:00:00Z',
+      'authors': [
+        {'id': 'a-1', 'name': 'سلمى فؤاد'},
+        {'id': 'a-2', 'name': 'فريق الرياضة'},
+      ],
+    }),
+    '/v1/authors/a-1' when known => Reply.json({
+      'id': 'a-1',
+      'name': 'سلمى فؤاد',
+      'bio': 'تكتب عن المدن.',
+      'photoUrl': null,
+      'links': [
+        {'label': 'موقعها', 'url': 'https://salma.test'},
+        {'label': 'سيئ', 'url': 'javascript:alert(1)'},
+      ],
+    }),
+    '/v1/authors/a-1/posts' => Reply.json({
+      'items': [card(r.queryParameters['cursor'] == null ? 'p8' : 'p9')],
+      'next': r.queryParameters['cursor'] == null ? 'c1' : null,
+    }),
+    _ => site(r),
+  };
+
+  testWidgets('a name in the byline opens the author: who they are and their posts, page by page', (tester) async {
+    final server = await pumpApp(tester, handler: byAuthors);
+    await tester.tap(find.text('عنوان p1'));
+    await tester.pumpAndSettle();
+    expect(find.text('بقلم '), findsOneWidget);
+    expect(find.text('فريق الرياضة'), findsOneWidget);
+
+    await tester.tap(find.text('سلمى فؤاد'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سلمى فؤاد'), findsOneWidget);
+    expect(find.text('تكتب عن المدن.'), findsOneWidget);
+    expect(find.widgetWithText(ActionChip, 'موقعها'), findsOneWidget);
+    expect(find.text('سيئ'), findsNothing);
+    expect(Directionality.of(tester.element(find.text('تكتب عن المدن.'))), TextDirection.rtl);
+    expect(find.text('عنوان p8'), findsOneWidget);
+    await tester.scrollUntilVisible(find.text('عنوان p9'), 200);
+    expect(server.seen.where((s) => s.path == '/v1/authors/a-1/posts').last.query['cursor'], 'c1');
+  });
+
+  testWidgets('an API that does not know the author still shows the name and the posts, in English', (tester) async {
+    await pumpApp(tester, prefs: {'culture': 'en'}, handler: (r) => byAuthors(r, known: false));
+    await tester.tap(find.text('عنوان p1'));
+    await tester.pumpAndSettle();
+    expect(find.text('By '), findsOneWidget);
+
+    await tester.tap(find.text('سلمى فؤاد'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('سلمى فؤاد'), findsOneWidget);
+    expect(find.text('عنوان p8'), findsOneWidget);
+    expect(Directionality.of(tester.element(find.text('عنوان p8'))), TextDirection.ltr);
   });
 }

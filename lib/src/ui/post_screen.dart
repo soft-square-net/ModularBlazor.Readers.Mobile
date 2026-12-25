@@ -149,11 +149,7 @@ class _PostBody extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 8),
-              if (post.authors.isNotEmpty)
-                Text(
-                  context.l10n.by(post.authors.map((a) => a.name).join(post.culture == 'ar' ? '، ' : ', ')),
-                  style: theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
-                ),
+              if (post.authors.isNotEmpty) _Byline(post),
               Text(meta, style: theme.textTheme.bodySmall),
             ],
           ),
@@ -194,6 +190,40 @@ class _PostBody extends StatelessWidget {
           for (final card in view.related) PostTile(card),
         ],
         const SizedBox(height: 24),
+      ],
+    );
+  }
+}
+
+/// "By A, B": each name opens its author's page.
+class _Byline extends StatelessWidget {
+  const _Byline(this.post);
+  final ReaderPost post;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final style = theme.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold);
+    // The words around the names, as the language orders them.
+    final words = context.l10n.by('\u0000').split('\u0000');
+    return Wrap(
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Text(words.first, style: style),
+        for (final (i, author) in post.authors.indexed) ...[
+          if (i > 0) Text(post.culture == 'ar' ? '، ' : ', ', style: style),
+          Semantics(
+            link: true,
+            child: InkWell(
+              onTap: () => context.openList('authors', author.id, author.name),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                child: Text(author.name, style: style?.copyWith(color: theme.colorScheme.primary)),
+              ),
+            ),
+          ),
+        ],
+        if (words.last.isNotEmpty) Text(words.last, style: style),
       ],
     );
   }
