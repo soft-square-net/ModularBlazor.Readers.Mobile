@@ -107,6 +107,15 @@ class ReadersApi {
     return Fetched(PostPage.fromJson(got.value), offline: got.offline);
   }
 
+  /// An author's name, biography, photo and links; null when the API does not know them (or is an older one).
+  Future<Author?> author(String id, String culture) async {
+    try {
+      return Author.fromJson((await _getJson('/v1/authors/${Uri.encodeComponent(id)}', {'culture': culture})).value);
+    } on ReadersNotFound {
+      return null;
+    }
+  }
+
   Future<Fetched<ReaderPost>> post(String publicId, String culture) async {
     final got = await _getJson('/v1/posts/${Uri.encodeComponent(publicId)}', {'culture': culture});
     return Fetched(ReaderPost.fromJson(got.value), offline: got.offline);

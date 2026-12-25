@@ -141,6 +141,11 @@ class PostListController extends FamilyNotifier<PostListState, String> {
 
 final postListProvider = NotifierProvider.family<PostListController, PostListState, String>(PostListController.new);
 
+/// Who an author is, in the reading language; null when the API does not know them.
+final authorProvider = FutureProvider.family<Author?, String>(
+  (ref, id) => ref.watch(apiProvider).author(id, ref.watch(cultureProvider)),
+);
+
 /// A post, its body and what to read next.
 class PostView {
   const PostView(this.post, this.blocks, this.html, this.related, {this.offline = false});

@@ -9,6 +9,29 @@ List<Json> _objects(Object? value) =>
     value is List ? value.whereType<Map<dynamic, dynamic>>().map((m) => m.cast<String, dynamic>()).toList() : const [];
 DateTime? _date(Object? value) => value is String ? DateTime.tryParse(value) : null;
 
+/// Who an author is: from their record, or only the name their posts show.
+class Author {
+  const Author({required this.name, this.bio, this.photoUrl, this.links = const []});
+  final String name;
+  final String? bio;
+  final String? photoUrl;
+
+  /// Label and web address.
+  final List<({String label, Uri url})> links;
+
+  static Author fromJson(Map<String, dynamic> json) => Author(
+    name: _string(json['name']) ?? '',
+    bio: _string(json['bio']),
+    photoUrl: _string(json['photoUrl']),
+    links: [
+      for (final link in _objects(json['links']))
+        if ((_string(link['label']), Uri.tryParse(_string(link['url']) ?? '')) case (final label?, final url?)
+            when url.isScheme('https') || url.isScheme('http'))
+          (label: label, url: url),
+    ],
+  );
+}
+
 class NamedRef {
   const NamedRef(this.id, this.name);
   final String id;

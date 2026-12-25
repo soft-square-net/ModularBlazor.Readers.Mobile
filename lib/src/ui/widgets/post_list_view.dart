@@ -20,7 +20,8 @@ class PostListView extends ConsumerWidget {
     if (state.items.isEmpty) {
       if (state.loading) return const Loading();
       if (state.error != null) return Failed(onRetry: controller.refresh);
-      return Empty(context.l10n.noPosts);
+      final empty = Empty(context.l10n.noPosts);
+      return header == null ? empty : ListView(children: [header!, empty]);
     }
 
     final extra = (header != null ? 1 : 0) + (state.offline ? 1 : 0);

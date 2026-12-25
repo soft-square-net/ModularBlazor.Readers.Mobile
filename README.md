@@ -20,11 +20,13 @@ posts. A phone that is offline, or has fetched nothing naming the file since the
 
 ## What it does (M1)
 
-- **Home** (newest posts, the site's navigation as chips), **Sections**, section/category/topic/author lists with paging
+- **Home** (newest posts, the site's navigation as chips), **Sections**, section/category/topic lists with paging
   and pull to refresh, **Saved** posts (kept on the phone), and a **Search** tab (M2).
 - **Posts** are drawn natively from the body blocks (`/v1/posts/{id}/blocks`), with the rendered HTML as a fallback:
   headings, paragraphs with bold/italic/links, quotes, lists, images at the size the screen needs (Storage renditions),
   galleries, embeds and media links. Keywords open topic lists; related posts follow the body. Share sends the permalink.
+- **Authors:** each name in a post's byline opens the author's page: photo, name, biography and links
+  (`/v1/authors/{id}`), then their posts, newest first. With an older API the page has the name and the posts.
 - **Links:** a site address (shared link, link inside a post) opens in the app: `/v1/resolve` says which post it is,
   following one earlier address. Android App Links (`autoVerify`) and iOS universal links (`applinks:` associated
   domain in `ios/Runner/Runner.entitlements`) name the tenant's `SITE_HOST`. The site answers the matching
